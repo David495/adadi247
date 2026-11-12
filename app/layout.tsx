@@ -48,7 +48,16 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <div
+            role="status"
+            className="w-full bg-[#6b1224] px-4 py-3 text-center text-sm font-medium text-white"
+          >
+            ADADI is currently under maintenance. We’re working to restore
+            everything as soon as possible. Thank you for your patience.
+          </div>
+          {children}
+        </CartProvider>
 
         <SpeedInsights />
 
