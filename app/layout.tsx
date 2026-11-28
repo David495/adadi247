@@ -51,7 +51,7 @@ export default function RootLayout({
         <CartProvider>
           <div
             role="status"
-            className="w-full bg-[#6b1224] px-4 py-3 text-center text-sm font-medium text-white"
+            className="w-full bg-[#F68B1F] px-4 py-3 text-center text-sm font-medium text-white"
           >
             ADADI is currently under maintenance. We’re working to restore
             everything as soon as possible. Thank you for your patience.
