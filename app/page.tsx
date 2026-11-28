@@ -84,11 +84,11 @@ const steps = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#faf7f7] text-gray-900">
+    <main className="min-h-screen bg-[#FFF8F0] text-gray-900">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[#6b1224]">
+      <section className="relative overflow-hidden bg-[#F68B1F]">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5 sm:h-96 sm:w-96" />
         <div className="absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-white/5 sm:h-96 sm:w-96" />
 
@@ -133,7 +133,7 @@ export default function Home() {
 
                   <button
                     type="submit"
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6b1224] px-7 text-sm font-semibold text-white transition hover:bg-[#53101c] active:scale-[0.98] sm:w-auto"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F68B1F] px-7 text-sm font-semibold text-white transition hover:bg-[#D96F08] active:scale-[0.98] sm:w-auto"
                   >
                     <Search className="h-4 w-4" />
                     Search
@@ -204,8 +204,8 @@ export default function Home() {
                     : ""
                 }`}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6b1224]/10">
-                  <Icon className="h-5 w-5 text-[#6b1224]" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F68B1F]/10">
+                  <Icon className="h-5 w-5 text-[#B95700]" />
                 </div>
 
                 <div>
@@ -228,7 +228,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b1224] sm:text-sm">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B95700] sm:text-sm">
                 Explore
               </p>
 
@@ -245,7 +245,7 @@ export default function Home() {
 
             <Link
               href="/businesses"
-              className="hidden shrink-0 items-center gap-2 text-sm font-semibold text-[#6b1224] transition hover:gap-3 sm:flex"
+              className="hidden shrink-0 items-center gap-2 text-sm font-semibold text-[#B95700] transition hover:gap-3 sm:flex"
             >
               View all
               <ArrowRight className="h-4 w-4" />
@@ -259,9 +259,9 @@ export default function Home() {
                 href={`/businesses?category=${encodeURIComponent(
                   category.name
                 )}`}
-                className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-[#6b1224]/20 hover:shadow-xl"
+                className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-[#F68B1F]/20 hover:shadow-xl"
               >
-                <div className="relative h-44 w-full overflow-hidden bg-[#faf7f7] sm:h-52">
+                <div className="relative h-44 w-full overflow-hidden bg-[#FFF8F0] sm:h-52">
                   <Image
                     src={category.image}
                     alt={category.name}
@@ -273,7 +273,7 @@ export default function Home() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
 
                   <div className="absolute bottom-4 left-4">
-                    <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#6b1224] backdrop-blur">
+                    <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#B95700] backdrop-blur">
                       Explore
                     </span>
                   </div>
@@ -285,7 +285,7 @@ export default function Home() {
                       {category.name}
                     </h3>
 
-                    <ArrowRight className="h-4 w-4 text-gray-300 transition group-hover:translate-x-1 group-hover:text-[#6b1224]" />
+                    <ArrowRight className="h-4 w-4 text-gray-300 transition group-hover:translate-x-1 group-hover:text-[#B95700]" />
                   </div>
 
                   <p className="mt-1.5 text-xs leading-5 text-gray-500 sm:text-sm">
@@ -298,7 +298,7 @@ export default function Home() {
 
           <Link
             href="/businesses"
-            className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-[#6b1224] sm:hidden"
+            className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-[#B95700] sm:hidden"
           >
             View all businesses
             <ArrowRight className="h-4 w-4" />
@@ -310,7 +310,7 @@ export default function Home() {
       <section className="border-y border-gray-200 bg-white py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6b1224] sm:text-sm">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B95700] sm:text-sm">
               Simple & convenient
             </p>
 
@@ -334,11 +334,11 @@ export default function Home() {
                   className="group text-center"
                 >
                   <div className="relative mx-auto w-fit">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#6b1224] text-white shadow-lg shadow-[#6b1224]/20 transition duration-300 group-hover:-translate-y-1">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F68B1F] text-white shadow-lg shadow-[#F68B1F]/20 transition duration-300 group-hover:-translate-y-1">
                       <Icon className="h-7 w-7" />
                     </div>
 
-                    <span className="absolute -right-3 -top-3 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#faf7f7] text-[10px] font-bold text-[#6b1224] shadow-sm">
+                    <span className="absolute -right-3 -top-3 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#FFF8F0] text-[10px] font-bold text-[#B95700] shadow-sm">
                       {step.number}
                     </span>
                   </div>
@@ -359,7 +359,7 @@ export default function Home() {
 
       {/* Business CTA */}
       <section className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#6b1224]">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#F68B1F]">
           <div className="relative px-6 py-12 sm:px-12 sm:py-16 lg:px-20 lg:py-20">
             <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/5" />
             <div className="absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-white/5" />
@@ -383,7 +383,7 @@ export default function Home() {
 
               <Link
                 href="/business-login"
-                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#6b1224] transition hover:bg-gray-100 active:scale-[0.98] sm:w-auto"
+                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#B95700] transition hover:bg-gray-100 active:scale-[0.98] sm:w-auto"
               >
                 Start Selling
                 <ArrowRight className="h-4 w-4" />
