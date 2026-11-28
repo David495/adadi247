@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#5b1020]/10 bg-white">
+    <footer className="border-t border-[#F68B1F]/10 bg-white">
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -34,7 +34,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/businesses"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Explore Businesses
                 </Link>
@@ -43,7 +43,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/businesses"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Browse Products
                 </Link>
@@ -52,7 +52,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/cart"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Shopping Cart
                 </Link>
@@ -73,7 +73,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/business-login"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Sell on ADADI
                 </Link>
@@ -82,7 +82,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/about"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Why Sell on ADADI
                 </Link>
@@ -91,7 +91,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/faqs"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Business Help
                 </Link>
@@ -100,7 +100,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/contact"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Contact Us
                 </Link>
@@ -127,7 +127,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/about"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   About ADADI
                 </Link>
@@ -136,7 +136,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/faqs"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Help
                 </Link>
@@ -145,7 +145,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="text-sm text-gray-500 transition hover:text-[#6b1224]"
+                  className="text-sm text-gray-500 transition hover:text-[#B95700]"
                 >
                   Terms & Conditions
                 </Link>
@@ -158,7 +158,7 @@ export default function Footer() {
             HELP / CONTACT STRIP
             ========================================= */}
 
-        <div className="mt-12 flex flex-col gap-6 rounded-2xl bg-[#faf7f7] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mt-12 flex flex-col gap-6 rounded-2xl bg-[#FFF8F0] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h3 className="text-base font-semibold text-gray-900">
               Need help?
@@ -172,7 +172,7 @@ export default function Footer() {
 
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center rounded-lg bg-[#6b1224] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#53101c]"
+            className="inline-flex items-center justify-center rounded-lg bg-[#B95700] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#D96F08]"
           >
             Contact Support
           </Link>
