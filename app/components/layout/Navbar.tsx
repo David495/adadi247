@@ -17,7 +17,7 @@ export default function Navbar() {
     useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#5b1020]/20 bg-[#6b1224] text-white shadow-md">
+    <header className="sticky top-0 z-50 border-b border-[#D96F08]/20 bg-[#F68B1F] text-white shadow-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
         <Link
@@ -27,7 +27,7 @@ export default function Navbar() {
             setIsMenuOpen(false)
           }
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#6b1224]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#F68B1F]">
             <Image src={AdadiLogo} alt='logo'/>
           </div>
 
@@ -93,14 +93,14 @@ export default function Navbar() {
 
           <Link
             href="/login"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#6b1224] shadow-sm transition hover:bg-[#faf7f7]"
+            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#F68B1F] shadow-sm transition hover:bg-[#FFF8F0]"
           >
             Sign In
           </Link>
 
           <Link
             href="/customer/signup/"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#6b1224] shadow-sm transition hover:bg-[#faf7f7]"
+            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#F68B1F] shadow-sm transition hover:bg-[#FFF8F0]"
           >
             Sign Up
           </Link>
@@ -134,7 +134,7 @@ export default function Navbar() {
           ========================================= */}
 
       {isMenuOpen && (
-        <div className="border-t border-white/10 bg-[#5b1020] md:hidden">
+        <div className="border-t border-white/10 bg-[#D96F08] md:hidden">
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
             <nav className="flex flex-col gap-1">
               <Link
@@ -196,7 +196,7 @@ export default function Navbar() {
                 onClick={() =>
                   setIsMenuOpen(false)
                 }
-                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#6b1224] transition hover:bg-[#faf7f7]"
+                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#F68B1F] transition hover:bg-[#FFF8F0]"
               >
                 Sign In
               </Link>
@@ -205,7 +205,7 @@ export default function Navbar() {
                 onClick={() =>
                   setIsMenuOpen(false)
                 }
-                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#6b1224] transition hover:bg-[#faf7f7]"
+                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#F68B1F] transition hover:bg-[#FFF8F0]"
               >
                 Sign Up
               </Link>
