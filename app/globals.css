@@ -24,15 +24,13 @@ body {
 input:focus-visible, select:focus-visible, textarea:focus-visible,
 button:focus-visible, a:focus-visible { outline-color: var(--adadi-orange); }
 
-.bg-\\[\\#6b1224\\] { background-color: var(--adadi-orange) !important; }
-.hover\\:bg-\\[\\#53101c\\]:hover { background-color: var(--adadi-orange-dark) !important; }
-.text-\\[\\#6b1224\\], .text-\\[\\#8B1E3F\\], .text-\\[\\#64152E\\] {
-  color: var(--adadi-orange-dark) !important;
-}
-.hover\\:text-\\[\\#6b1224\\]:hover, .hover\\:text-\\[\\#64152E\\]:hover {
-  color: var(--adadi-orange-dark) !important;
-}
-.border-\\[\\#8B1E3F\\], .focus\\:border-\\[\\#8B1E3F\\]:focus {
-  border-color: var(--adadi-orange) !important;
-}
-.focus\\:ring-\\[\\#8B1E3F\\]:focus { --tw-ring-color: var(--adadi-orange) !important; }
+[class*="bg-[#6b1224]"] { background-color: var(--adadi-orange) !important; }
+[class*="hover:bg-[#53101c]"]:hover { background-color: var(--adadi-orange-dark) !important; }
+[class*="text-[#6b1224]"],
+[class*="text-[#8B1E3F]"],
+[class*="text-[#64152E]"] { color: var(--adadi-orange-dark) !important; }
+[class*="hover:text-[#6b1224]"]:hover,
+[class*="hover:text-[#64152E]"]:hover { color: var(--adadi-orange-dark) !important; }
+[class*="border-[#8B1E3F]"],
+[class*="focus:border-[#8B1E3F]"]:focus { border-color: var(--adadi-orange) !important; }
+[class*="focus:ring-[#8B1E3F]"]:focus { --tw-ring-color: var(--adadi-orange) !important; }
