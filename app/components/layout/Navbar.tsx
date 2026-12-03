@@ -39,6 +39,7 @@ export default function Navbar() {
             <Link href="/cart" aria-label="Shopping cart" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition hover:bg-orange-50 hover:text-[#e8790c]"><ShoppingCart className="h-5 w-5" /></Link>
             <Link href="/business-login" className="hidden rounded-lg border border-[#f68b1e] px-3 py-2 text-sm font-semibold text-[#e8790c] transition hover:bg-orange-50 xl:inline-flex"><Store className="mr-2 h-4 w-4" /> Sell on ADADI</Link>
             <Link href="/login" className="rounded-lg bg-[#f68b1e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#e8790c]">Sign In</Link>
+            <Link href="/customer/signup" className="rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-[#f68b1e] hover:text-[#e8790c]">Sign Up</Link>
           </div>
           <button type="button" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="ml-auto flex h-10 w-10 items-center justify-center rounded-lg text-gray-800 transition hover:bg-gray-100 sm:ml-0 lg:hidden">
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
