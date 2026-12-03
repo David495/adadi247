@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f5f5;
+  --background: #FAF8F6;
   --foreground: #282828;
-  --adadi-orange: #f68b1e;
-  --adadi-orange-dark: #e8790c;
+  --adadi-burgundy: #8B1E3F;
+  --adadi-burgundy-dark: #64152E;
+  --adadi-gold: #D4A017;
 }
 
 @theme inline {
@@ -14,29 +15,12 @@
   --font-mono: var(--font-geist-mono);
 }
 
-html { background: #f5f5f5; }
+html { background: #FAF8F6; }
 body {
-  background: #f5f5f5;
+  background: #FAF8F6;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-::selection { background: rgb(246 139 30 / 22%); }
+::selection { background: rgb(139 30 63 / 18%); }
 input:focus-visible, select:focus-visible, textarea:focus-visible,
-button:focus-visible, a:focus-visible { outline-color: var(--adadi-orange); }
-
-[class*="bg-[#6b1224]"],
-[class*="bg-[#8B1E3F]"],
-[class*="bg-[#64152E]"] { background-color: var(--adadi-orange) !important; }
-[class*="hover:bg-[#53101c]"]:hover,
-[class*="hover:bg-[#64152E]"]:hover,
-[class*="hover:bg-[#6b1224]"]:hover { background-color: var(--adadi-orange-dark) !important; }
-[class*="text-[#6b1224]"],
-[class*="text-[#8B1E3F]"],
-[class*="text-[#64152E]"] { color: var(--adadi-orange-dark) !important; }
-[class*="hover:text-[#6b1224]"]:hover,
-[class*="hover:text-[#64152E]"]:hover { color: var(--adadi-orange-dark) !important; }
-[class*="border-[#8B1E3F]"],
-[class*="border-[#64152E]"],
-[class*="border-[#6b1224]"],
-[class*="focus:border-[#8B1E3F]"]:focus { border-color: var(--adadi-orange) !important; }
-[class*="focus:ring-[#8B1E3F]"]:focus { --tw-ring-color: var(--adadi-orange) !important; }
+button:focus-visible, a:focus-visible { outline-color: var(--adadi-burgundy); }
