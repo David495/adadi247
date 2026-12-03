@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f5f5;
+  --foreground: #282828;
+  --adadi-orange: #f68b1e;
+  --adadi-orange-dark: #e8790c;
 }
 
 @theme inline {
@@ -12,15 +14,25 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: #f5f5f5; }
 body {
-  background: var(--background);
+  background: #f5f5f5;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+::selection { background: rgb(246 139 30 / 22%); }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible { outline-color: var(--adadi-orange); }
+
+.bg-\\[\\#6b1224\\] { background-color: var(--adadi-orange) !important; }
+.hover\\:bg-\\[\\#53101c\\]:hover { background-color: var(--adadi-orange-dark) !important; }
+.text-\\[\\#6b1224\\], .text-\\[\\#8B1E3F\\], .text-\\[\\#64152E\\] {
+  color: var(--adadi-orange-dark) !important;
+}
+.hover\\:text-\\[\\#6b1224\\]:hover, .hover\\:text-\\[\\#64152E\\]:hover {
+  color: var(--adadi-orange-dark) !important;
+}
+.border-\\[\\#8B1E3F\\], .focus\\:border-\\[\\#8B1E3F\\]:focus {
+  border-color: var(--adadi-orange) !important;
+}
+.focus\\:ring-\\[\\#8B1E3F\\]:focus { --tw-ring-color: var(--adadi-orange) !important; }
