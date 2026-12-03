@@ -1,216 +1,69 @@
 "use client";
-import AdadiLogo from '../../../public/adadi-logo.jpeg';
-import Image from 'next/image';
 
+import AdadiLogo from "../../../public/adadi-logo.jpeg";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import {
-  Menu,
-  Search,
-  ShoppingCart,
-  Store,
-  X,
-} from "lucide-react";
+import { Menu, Search, ShoppingCart, Store, X } from "lucide-react";
 
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] =
-    useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#5b1020]/20 bg-[#6b1224] text-white shadow-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
-        <Link
-          href="/"
-          className="flex items-center gap-2"
-          onClick={() =>
-            setIsMenuOpen(false)
-          }
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#6b1224]">
-            <Image src={AdadiLogo} alt='logo'/>
-          </div>
-
-          <span className="text-xl font-bold tracking-tight">
-            ADADI
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 md:flex">
-          <Link
-            href="/businesses"
-            className="text-sm font-medium text-white/90 transition hover:text-white"
-          >
-            Explore Businesses
-          </Link>
-
-          <Link
-            href="/about"
-            className="text-sm font-medium text-white/90 transition hover:text-white"
-          >
-            About
-          </Link>
-
-          <Link
-            href="/faqs"
-            className="text-sm font-medium text-white/90 transition hover:text-white"
-          >
-            Help
-          </Link>
-          <Link
-            href="/contact"
-            className="text-sm font-medium text-white/90 transition hover:text-white"
-          >
-            Contact
-          </Link>
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {/* SEARCH */}
-
-          <Link
-            href="/businesses"
-            aria-label="Search businesses"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white"
-          >
-            <Search className="h-5 w-5" />
-          </Link>
-
-          <Link
-            href="/cart"
-            aria-label="Shopping cart"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white"
-          >
-            <ShoppingCart className="h-5 w-5" />
-          </Link>
-
-          <Link
-            href="/business-login"
-            className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10"
-          >
-            Sell on ADADI
-          </Link>
-
-          <Link
-            href="/login"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#6b1224] shadow-sm transition hover:bg-[#faf7f7]"
-          >
-            Sign In
-          </Link>
-
-          <Link
-            href="/customer/signup/"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#6b1224] shadow-sm transition hover:bg-[#faf7f7]"
-          >
-            Sign Up
-          </Link>
-        </div>
-
-        <button
-          type="button"
-          aria-label={
-            isMenuOpen
-              ? "Close menu"
-              : "Open menu"
-          }
-          aria-expanded={isMenuOpen}
-          onClick={() =>
-            setIsMenuOpen(
-              !isMenuOpen
-            )
-          }
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/10 md:hidden"
-        >
-          {isMenuOpen ? (
-            <X className="h-6 w-6" />
-          ) : (
-            <Menu className="h-6 w-6" />
-          )}
-        </button>
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
+      <div className="bg-[#f68b1e] px-4 py-2 text-center text-xs font-semibold text-white sm:text-sm">
+        Discover great local deals. Shop businesses around you on ADADI.
       </div>
-
-      {/* =========================================
-          MOBILE NAVIGATION
-          ========================================= */}
-
-      {isMenuOpen && (
-        <div className="border-t border-white/10 bg-[#5b1020] md:hidden">
-          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-            <nav className="flex flex-col gap-1">
-              <Link
-                href="/businesses"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-              >
-                Explore Businesses
-              </Link>
-
-              <Link
-                href="/about"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-              >
-                About ADADI
-              </Link>
-
-              <Link
-                href="/faqs"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-              >
-                Help & FAQ
-              </Link>
-
-              <Link
-                href="/cart"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-              >
-                <ShoppingCart className="h-5 w-5" />
-
-                Shopping Cart
-              </Link>
-
-              <div className="my-3 border-t border-white/10" />
-
-              <Link
-                href="/business-login"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="rounded-lg border border-white/20 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                Sell on ADADI
-              </Link>
-
-              <Link
-                href="/login"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#6b1224] transition hover:bg-[#faf7f7]"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/customer/signup/"
-                onClick={() =>
-                  setIsMenuOpen(false)
-                }
-                className="mt-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-[#6b1224] transition hover:bg-[#faf7f7]"
-              >
-                Sign Up
-              </Link>
-            </nav>
+      <div className="border-b border-gray-100">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/" onClick={closeMenu} className="flex shrink-0 items-center gap-2">
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white">
+              <Image src={AdadiLogo} alt="ADADI logo" priority className="h-full w-full object-contain" />
+            </span>
+            <span className="text-xl font-extrabold tracking-tight text-gray-900">ADADI</span>
+          </Link>
+          <form action="/businesses" method="GET" className="hidden min-w-0 flex-1 md:block">
+            <div className="flex h-11 overflow-hidden rounded-lg border border-gray-300 bg-gray-50 focus-within:border-[#f68b1e] focus-within:ring-2 focus-within:ring-[#f68b1e]/15">
+              <input name="search" type="search" placeholder="Search products, shops and services..." className="min-w-0 flex-1 bg-transparent px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400" />
+              <button type="submit" aria-label="Search" className="flex w-14 shrink-0 items-center justify-center bg-[#f68b1e] text-white transition hover:bg-[#e8790c]"><Search className="h-5 w-5" /></button>
+            </div>
+          </form>
+          <nav className="ml-auto hidden items-center gap-6 lg:flex">
+            <Link href="/businesses" className="text-sm font-semibold text-gray-700 transition hover:text-[#e8790c]">Explore</Link>
+            <Link href="/about" className="text-sm font-semibold text-gray-700 transition hover:text-[#e8790c]">About</Link>
+            <Link href="/faqs" className="text-sm font-semibold text-gray-700 transition hover:text-[#e8790c]">Help</Link>
+            <Link href="/contact" className="text-sm font-semibold text-gray-700 transition hover:text-[#e8790c]">Contact</Link>
+          </nav>
+          <div className="hidden items-center gap-2 sm:flex">
+            <Link href="/cart" aria-label="Shopping cart" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition hover:bg-orange-50 hover:text-[#e8790c]"><ShoppingCart className="h-5 w-5" /></Link>
+            <Link href="/business-login" className="hidden rounded-lg border border-[#f68b1e] px-3 py-2 text-sm font-semibold text-[#e8790c] transition hover:bg-orange-50 xl:inline-flex"><Store className="mr-2 h-4 w-4" /> Sell on ADADI</Link>
+            <Link href="/login" className="rounded-lg bg-[#f68b1e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#e8790c]">Sign In</Link>
           </div>
+          <button type="button" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="ml-auto flex h-10 w-10 items-center justify-center rounded-lg text-gray-800 transition hover:bg-gray-100 sm:ml-0 lg:hidden">
+            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+      <div className="border-b border-gray-100 bg-white px-4 py-2 md:hidden">
+        <form action="/businesses" method="GET" className="flex h-10 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+          <input name="search" type="search" placeholder="Search products and businesses..." className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+          <button type="submit" aria-label="Search" className="flex w-12 items-center justify-center bg-[#f68b1e] text-white"><Search className="h-4 w-4" /></button>
+        </form>
+      </div>
+      {isMenuOpen && (
+        <div className="border-t border-gray-100 bg-white shadow-lg lg:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
+            <Link href="/businesses" onClick={closeMenu} className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#e8790c]">Explore Businesses</Link>
+            <Link href="/about" onClick={closeMenu} className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#e8790c]">About ADADI</Link>
+            <Link href="/faqs" onClick={closeMenu} className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#e8790c]">Help & FAQ</Link>
+            <Link href="/contact" onClick={closeMenu} className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#e8790c]">Contact</Link>
+            <Link href="/cart" onClick={closeMenu} className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50"><ShoppingCart className="h-5 w-5" /> Shopping Cart</Link>
+            <div className="my-2 border-t border-gray-100" />
+            <Link href="/business-login" onClick={closeMenu} className="rounded-lg border border-[#f68b1e] px-4 py-3 text-center text-sm font-bold text-[#e8790c]">Sell on ADADI</Link>
+            <Link href="/login" onClick={closeMenu} className="mt-2 rounded-lg bg-[#f68b1e] px-4 py-3 text-center text-sm font-bold text-white">Sign In</Link>
+            <Link href="/customer/signup" onClick={closeMenu} className="rounded-lg px-4 py-3 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50">Create an account</Link>
+          </nav>
         </div>
       )}
     </header>
