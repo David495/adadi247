@@ -148,11 +148,13 @@ export async function createProduct(
       };
     }
 
-    const fileExtension =
-      imageFile.name
-        .split(".")
-        .pop()
-        ?.toLowerCase() || "jpg";
+    const extensionByType: Record<string, string> = {
+      "image/jpeg": "jpg",
+      "image/jpg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    };
+    const fileExtension = extensionByType[imageFile.type] || "jpg";
 
     const fileName =
       `${crypto.randomUUID()}.${fileExtension}`;
