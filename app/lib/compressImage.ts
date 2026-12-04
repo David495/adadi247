@@ -51,7 +51,7 @@ export async function compressImageFile(
 
   if (blob.size >= file.size) return file;
 
-  const extension = blob.type === "image/webp" ? "webp" : "jpg";
+  const extension = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
   const baseName = file.name.replace(/\.[^.]+$/, "");
   return new File([blob], `${baseName}.${extension}`, {
     type: blob.type,
