@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { useFormStatus } from "react-dom";
+import { compressImageFile } from "@/app/lib/compressImage";
 
 import type {
   CreateProductState,
@@ -89,15 +90,13 @@ export default function ProductForm({
     };
   }, [imagePreview]);
 
-  function handleImageChange(
+  async function handleImageChange(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
-    const file =
-      event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
 
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     setImageError(null);
 
@@ -108,53 +107,44 @@ export default function ProductForm({
       "image/webp",
     ];
 
-    if (
-      !allowedTypes.includes(
-        file.type
-      )
-    ) {
-      setImageError(
-        "Please select a PNG, JPG, JPEG or WEBP image."
-      );
-
-      event.target.value = "";
-
+    if (!allowedTypes.includes(file.type)) {
+      setImageError("Please select a PNG, JPG, JPEG or WEBP image.");
+      input.value = "";
       return;
     }
 
-    const maxFileSize =
-      5 * 1024 * 1024;
-
-    if (
-      file.size >
-      maxFileSize
-    ) {
-      const fileSizeMB = (
-        file.size /
-        (1024 * 1024)
-      ).toFixed(1);
-
-      setImageError(
-        `This image is ${fileSizeMB}MB, but the maximum allowed size is 5MB. Please compress the image using TinyPNG and try again.`
-      );
-
-      event.target.value = "";
-
+    if (file.size > 12 * 1024 * 1024) {
+      setImageError("This image is too large. Please choose an image under 12MB.");
+      input.value = "";
       return;
     }
 
-    if (imagePreview) {
-      URL.revokeObjectURL(
-        imagePreview
+    try {
+      const compressedFile = await compressImageFile(file, {
+        maxWidth: 1200,
+        maxHeight: 1200,
+        maxBytes: 350 * 1024,
+        quality: 0.76,
+      });
+
+      const transfer = new DataTransfer();
+      transfer.items.add(compressedFile);
+      input.files = transfer.files;
+
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+
+      setImagePreview(URL.createObjectURL(compressedFile));
+      setImageName(compressedFile.name);
+      setImageError(
+        compressedFile.size < file.size
+          ? `Image optimised from ${(file.size / 1024).toFixed(0)}KB to ${(compressedFile.size / 1024).toFixed(0)}KB.`
+          : "Image is already optimised."
       );
+    } catch (error) {
+      console.error("PRODUCT IMAGE COMPRESSION ERROR:", error);
+      setImageError("We couldn't optimise this image. Please try another image.");
+      input.value = "";
     }
-
-    const previewUrl =
-      URL.createObjectURL(file);
-
-    setImagePreview(previewUrl);
-    setImageName(file.name);
-    setImageError(null);
   }
 
   function removeImage() {
