@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/app/lib/supabase/client";
+import { compressImageFile } from "@/app/lib/compressImage";
 
 type Business = {
   id: string;
@@ -29,7 +30,8 @@ type Business = {
   onboarding_status: string | null;
 };
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_LOGO_SIZE = 5 * 1024 * 1024;
+const MAX_COVER_SIZE = 10 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
@@ -183,20 +185,15 @@ export default function BusinessProfilePage() {
     loadBusiness();
   }, []);
 
-  function validateImage(file: File) {
+  function validateImage(file: File, type: "logo" | "cover") {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      setError(
-        "Please upload a JPG, PNG, or WebP image."
-      );
-
+      setError("Please upload a JPG, PNG, or WebP image.");
       return false;
     }
 
-    if (file.size > MAX_IMAGE_SIZE) {
-      setError(
-        "Image must be smaller than 5MB."
-      );
-
+    const maxSize = type === "logo" ? MAX_LOGO_SIZE : MAX_COVER_SIZE;
+    if (file.size > maxSize) {
+      setError(type === "logo" ? "Logo must be smaller than 5MB." : "Cover image must be smaller than 10MB.");
       return false;
     }
 
@@ -207,12 +204,9 @@ export default function BusinessProfilePage() {
     setError("");
     setMessage("");
 
-    if (!validateImage(file)) {
-      return;
-    }
+    if (!validateImage(file, "logo")) return;
 
     const previewUrl = URL.createObjectURL(file);
-
     setPendingLogo(file);
     setLogoPreview(previewUrl);
   }
@@ -221,12 +215,9 @@ export default function BusinessProfilePage() {
     setError("");
     setMessage("");
 
-    if (!validateImage(file)) {
-      return;
-    }
+    if (!validateImage(file, "cover")) return;
 
     const previewUrl = URL.createObjectURL(file);
-
     setPendingCover(file);
     setCoverPreview(previewUrl);
   }
@@ -293,24 +284,35 @@ export default function BusinessProfilePage() {
         ? "business-logos"
         : "business-covers";
 
+    let optimizedFile: File;
+    try {
+      optimizedFile = await compressImageFile(file, {
+        maxWidth: type === "logo" ? 360 : 1400,
+        maxHeight: type === "logo" ? 360 : 700,
+        maxBytes: type === "logo" ? 180 * 1024 : 350 * 1024,
+        quality: 0.76,
+      });
+    } catch (compressionError) {
+      console.error("BUSINESS IMAGE COMPRESSION ERROR:", compressionError);
+      setError("We couldn't optimise this image. Please choose another image.");
+      return null;
+    }
+
     const extensionMap: Record<string, string> = {
       "image/jpeg": "jpg",
       "image/png": "png",
       "image/webp": "webp",
     };
-
-    const extension =
-      extensionMap[file.type] || "jpg";
-
+    const extension = extensionMap[optimizedFile.type] || "jpg";
     const fileName = `${business.id}/${type}-${Date.now()}.${extension}`;
 
     const {
       error: uploadError,
     } = await supabase.storage
       .from(bucket)
-      .upload(fileName, file, {
+      .upload(fileName, optimizedFile, {
         cacheControl: "31536000",
-        contentType: file.type,
+        contentType: optimizedFile.type,
         upsert: false,
       });
 
