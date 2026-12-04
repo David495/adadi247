@@ -11,6 +11,9 @@ import {
   Users,
   Store,
   Sparkles,
+  Gift,
+  Tag,
+  Snowflake,
 } from "lucide-react";
 
 import Navbar from "./components/layout/Navbar";
@@ -87,6 +90,22 @@ export default function Home() {
     <main className="min-h-screen bg-[#FAF8F6] text-gray-900">
       <Navbar />
 
+      {/* Christmas promotion */}
+      <section className="relative overflow-hidden bg-[#17613F] text-white">
+        <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full border border-white/10 sm:h-48 sm:w-48" />
+        <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 text-center sm:flex-row sm:px-6 sm:py-3 lg:px-8">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Snowflake className="h-4 w-4 text-[#F2D27A]" />
+            <span>ADADI Christmas Market is here!</span>
+            <Gift className="h-4 w-4 text-[#F2D27A]" />
+          </div>
+          <p className="text-xs text-white/85 sm:text-sm">Find festive favourites, support local businesses and shop the season.</p>
+          <Link href="/businesses" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#17613F] transition hover:bg-[#F2D27A]">
+            Explore Christmas picks <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#8B1E3F]">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5 sm:h-96 sm:w-96" />
@@ -96,7 +115,7 @@ export default function Home() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur sm:px-4 sm:text-sm">
               <Sparkles className="h-4 w-4 shrink-0" />
-              <span>Discover local businesses on ADADI</span>
+              <span>Make this Christmas a little more ADADI</span>
             </div>
 
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
@@ -379,6 +398,15 @@ export default function Home() {
                   Create your ADADI business profile, showcase
                   your products and reach more customers.
                 </p>
+
+                <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white backdrop-blur">
+                  <Tag className="h-5 w-5 text-[#F2D27A]" />
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/65">ADADI business plan</p>
+                    <p className="text-lg font-extrabold">₦7,000 <span className="text-sm font-medium text-white/75">/ 3 months</span></p>
+                  </div>
+                  <span className="rounded-full bg-[#F2D27A] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#64152E]">Christmas season</span>
+                </div>
               </div>
 
               <Link
