@@ -6,6 +6,8 @@
   --adadi-burgundy: #8B1E3F;
   --adadi-burgundy-dark: #64152E;
   --adadi-gold: #D4A017;
+  --adadi-holiday-green: #1F6B45;
+  --adadi-holiday-red: #B52B3A;
 }
 
 @theme inline {
@@ -21,6 +23,24 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* A restrained Christmas accent that keeps ADADI's burgundy identity intact. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--adadi-burgundy) 0%,
+    var(--adadi-burgundy) 42%,
+    var(--adadi-holiday-green) 72%,
+    var(--adadi-gold) 100%
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
 ::selection { background: rgb(139 30 63 / 18%); }
 input:focus-visible, select:focus-visible, textarea:focus-visible,
 button:focus-visible, a:focus-visible { outline-color: var(--adadi-burgundy); }
