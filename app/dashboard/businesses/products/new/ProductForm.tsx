@@ -135,11 +135,7 @@ export default function ProductForm({
 
       setImagePreview(URL.createObjectURL(compressedFile));
       setImageName(compressedFile.name);
-      setImageError(
-        compressedFile.size < file.size
-          ? `Image optimised from ${(file.size / 1024).toFixed(0)}KB to ${(compressedFile.size / 1024).toFixed(0)}KB.`
-          : "Image is already optimised."
-      );
+      setImageError(null);
     } catch (error) {
       console.error("PRODUCT IMAGE COMPRESSION ERROR:", error);
       setImageError("We couldn't optimise this image. Please try another image.");
