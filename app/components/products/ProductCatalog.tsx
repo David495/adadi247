@@ -1,64 +1,112 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { ArrowRight, Search, ShoppingBag, Store } from "lucide-react";
 import { getOptimizedImageUrl } from "@/app/lib/image";
+import { createClient } from "@/app/lib/supabase/client";
 import ProductLikeButton from "./ProductLikeButton";
 
 type Product = {
   id: string;
-  productKey: string;
+  product_key: string;
   name: string;
-  price: number;
-  imageUrl: string | null;
+  price: number | string;
+  image_url: string | null;
   category: string;
-  sellerCount: number;
+  seller_count: number;
+  created_at: string;
 };
 
 type ProductCatalogProps = {
-  products: Product[];
+  initialProducts: Product[];
+  initialHasMore: boolean;
   likedProductKeys: string[];
   isAuthenticated: boolean;
   loadError: string | null;
 };
 
+const PRODUCT_FIELDS =
+  "id, product_key, name, price, image_url, category, seller_count, created_at";
+const PAGE_SIZE = 24;
+
 export default function ProductCatalog({
-  products,
+  initialProducts,
+  initialHasMore,
   likedProductKeys,
   isAuthenticated,
   loadError,
 }: ProductCatalogProps) {
+  const [products, setProducts] = useState(initialProducts);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [activeSearch, setActiveSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(products.map((product) => product.category).filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b));
+  async function fetchProducts(search: string, offset: number) {
+    const supabase = createClient();
+    let query = supabase
+      .from("product_catalog")
+      .select(PRODUCT_FIELDS)
+      .order("created_at", { ascending: false });
 
-    return ["All", ...unique];
-  }, [products]);
+    if (search) {
+      query = query.ilike("name", `%${search}%`);
+    }
 
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    return query.range(offset, offset + PAGE_SIZE);
+  }
 
-    return products.filter((product) => {
-      const matchesSearch =
-        !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query);
+  async function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextSearch = searchQuery.trim();
 
-      const matchesCategory =
-        selectedCategory === "All" ||
-        product.category === selectedCategory;
+    setLoading(true);
+    setCatalogError(null);
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, searchQuery, selectedCategory]);
+    try {
+      const { data, error } = await fetchProducts(nextSearch, 0);
 
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
+      if (error) throw error;
+
+      const rows = (data ?? []) as Product[];
+      setProducts(rows.slice(0, PAGE_SIZE));
+      setHasMore(rows.length > PAGE_SIZE);
+      setActiveSearch(nextSearch);
+    } catch (error) {
+      console.error("PRODUCT SEARCH ERROR:", error);
+      setCatalogError("Search couldn't be completed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLoadMore() {
+    if (loadingMore || !hasMore) return;
+
+    setLoadingMore(true);
+    setCatalogError(null);
+
+    try {
+      const { data, error } = await fetchProducts(activeSearch, products.length);
+
+      if (error) throw error;
+
+      const rows = (data ?? []) as Product[];
+      setProducts((current) => [
+        ...current,
+        ...rows.slice(0, PAGE_SIZE),
+      ]);
+      setHasMore(rows.length > PAGE_SIZE);
+    } catch (error) {
+      console.error("LOAD MORE PRODUCTS ERROR:", error);
+      setCatalogError("Couldn't load more products. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -68,47 +116,39 @@ export default function ProductCatalog({
             Products to explore
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            {filteredProducts.length.toLocaleString("en-NG")}{" "}
-            {filteredProducts.length === 1 ? "product" : "products"} available
+            {activeSearch
+              ? `Search results for “${activeSearch}”`
+              : "Discover what's available on ADADI"}
           </p>
         </div>
 
-        <label className="relative block w-full sm:max-w-sm">
-          <span className="sr-only">Search products</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => {
-              setSearchQuery(event.target.value);
-              setVisibleCount(24);
-            }}
-            placeholder="Search products..."
-            className="h-12 w-full rounded-xl border border-gray-200 bg-white pl-11 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#8B1E3F] focus:ring-2 focus:ring-[#8B1E3F]/10"
-          />
-        </label>
+        <form onSubmit={handleSearch} className="flex w-full gap-2 sm:max-w-sm">
+          <label className="relative block min-w-0 flex-1">
+            <span className="sr-only">Search products</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search products..."
+              className="h-12 w-full rounded-xl border border-gray-200 bg-white pl-11 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#8B1E3F] focus:ring-2 focus:ring-[#8B1E3F]/10"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#8B1E3F] px-4 text-sm font-bold text-white transition hover:bg-[#64152E] disabled:cursor-wait disabled:opacity-60"
+          >
+            <Search className="h-4 w-4" />
+            <span className="hidden sm:inline">Search</span>
+          </button>
+        </form>
       </div>
 
-      {categories.length > 1 && (
-        <div className="mb-7 flex gap-2 overflow-x-auto pb-1">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => {
-                setSelectedCategory(category);
-                setVisibleCount(24);
-              }}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                selectedCategory === category
-                  ? "bg-[#8B1E3F] text-white"
-                  : "border border-gray-200 bg-white text-gray-600 hover:border-[#8B1E3F]/30 hover:text-[#8B1E3F]"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+      {catalogError && (
+        <p className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          {catalogError}
+        </p>
       )}
 
       {loadError ? (
@@ -119,40 +159,39 @@ export default function ProductCatalog({
           </h3>
           <p className="mt-2 text-sm text-gray-500">{loadError}</p>
         </div>
-      ) : filteredProducts.length === 0 ? (
+      ) : products.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
           <ShoppingBag className="mx-auto h-10 w-10 text-gray-300" />
           <h3 className="mt-4 text-base font-semibold text-gray-900">
             No products found
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            Try another search or choose a different category.
+            Try another product name.
           </p>
-          {(searchQuery || selectedCategory !== "All") && (
+          {activeSearch && (
             <button
               type="button"
               onClick={() => {
                 setSearchQuery("");
-                setSelectedCategory("All");
-                setVisibleCount(24);
+                void handleSearch(new Event("submit") as unknown as FormEvent<HTMLFormElement>);
               }}
               className="mt-5 rounded-lg bg-[#8B1E3F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#64152E]"
             >
-              Clear filters
+              Clear search
             </button>
           )}
         </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-            {visibleProducts.map((product) => (
+            {products.map((product) => (
               <article
-                key={product.productKey}
+                key={product.product_key}
                 className="group relative min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#8B1E3F]/20 hover:shadow-lg"
               >
                 <ProductLikeButton
-                  productKey={product.productKey}
-                  initialLiked={likedProductKeys.includes(product.productKey)}
+                  productKey={product.product_key}
+                  initialLiked={likedProductKeys.includes(product.product_key)}
                   isAuthenticated={isAuthenticated}
                 />
 
@@ -162,9 +201,9 @@ export default function ProductCatalog({
                   aria-label={`View ${product.name}`}
                 >
                   <div className="relative aspect-square overflow-hidden bg-[#F4F1EF]">
-                    {product.imageUrl ? (
+                    {product.image_url ? (
                       <img
-                        src={getOptimizedImageUrl(product.imageUrl, {
+                        src={getOptimizedImageUrl(product.image_url, {
                           width: 520,
                           height: 520,
                           quality: 70,
@@ -179,7 +218,7 @@ export default function ProductCatalog({
                         <ShoppingBag className="h-10 w-10 text-gray-300" />
                       </div>
                     )}
-                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#8B1E3F] shadow-sm">
+                    <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#8B1E3F] shadow-sm">
                       {product.category}
                     </span>
                   </div>
@@ -189,13 +228,13 @@ export default function ProductCatalog({
                       {product.name}
                     </h3>
                     <p className="mt-2 text-base font-extrabold text-[#8B1E3F] sm:text-lg">
-                      From ₦{product.price.toLocaleString("en-NG")}
+                      From ₦{Number(product.price).toLocaleString("en-NG")}
                     </p>
                     <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-gray-500 sm:text-xs">
                       <span className="inline-flex min-w-0 items-center gap-1.5">
                         <Store className="h-3.5 w-3.5 shrink-0" />
-                        {product.sellerCount}{" "}
-                        {product.sellerCount === 1 ? "seller" : "sellers"}
+                        {product.seller_count}{" "}
+                        {product.seller_count === 1 ? "seller" : "sellers"}
                       </span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-1 group-hover:text-[#8B1E3F]" />
                     </div>
@@ -205,14 +244,15 @@ export default function ProductCatalog({
             ))}
           </div>
 
-          {visibleCount < filteredProducts.length && (
+          {hasMore && (
             <div className="mt-9 flex justify-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount((count) => count + 24)}
-                className="rounded-xl border border-[#8B1E3F]/20 bg-white px-6 py-3 text-sm font-bold text-[#8B1E3F] transition hover:bg-[#8B1E3F] hover:text-white"
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                className="rounded-xl border border-[#8B1E3F]/20 bg-white px-6 py-3 text-sm font-bold text-[#8B1E3F] transition hover:bg-[#8B1E3F] hover:text-white disabled:cursor-wait disabled:opacity-60"
               >
-                Load more products
+                {loadingMore ? "Loading..." : "Load more products"}
               </button>
             </div>
           )}
