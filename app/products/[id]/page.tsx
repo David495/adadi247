@@ -18,14 +18,12 @@ type BusinessListing = {
   slug: string;
   price: number | string;
   image_url: string | null;
-  business: {
-    id: string;
-    name: string;
-    slug: string;
-    category: string | null;
-    logo_url: string | null;
-    address: string | null;
-  };
+  business_id: string;
+  business_name: string;
+  business_slug: string;
+  business_category: string | null;
+  business_logo_url: string | null;
+  business_address: string | null;
 };
 
 export default async function ProductPage({ params }: ProductPageProps) {
@@ -33,12 +31,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const supabase = await createClient();
 
   const { data: product, error: productError } = await supabase
-    .from("products")
-    .select(
-      "id, name, description, price, image_url, business:businesses!inner(id, name, slug, category)"
-    )
+    .from("product_catalog")
+    .select("id, product_key, name, description, price, image_url, seller_count")
     .eq("id", id)
-    .eq("is_available", true)
     .maybeSingle();
 
   if (productError) {
@@ -48,12 +43,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
 
   const { data: listings, error: listingsError } = await supabase
-    .from("products")
+    .from("product_catalog_sellers")
     .select(
-      "id, name, slug, price, image_url, business:businesses!inner(id, name, slug, category, logo_url, address)"
+      "id, name, slug, price, image_url, business_id, business_name, business_slug, business_category, business_logo_url, business_address"
     )
-    .eq("name", product.name)
-    .eq("is_available", true)
+    .eq("product_key", product.product_key)
     .order("price", { ascending: true });
 
   if (listingsError) {
@@ -62,9 +56,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const sellersByBusiness = new Map<string, BusinessListing>();
 
-  for (const listing of (listings ?? []) as unknown as BusinessListing[]) {
-    if (!sellersByBusiness.has(listing.business.id)) {
-      sellersByBusiness.set(listing.business.id, listing);
+  for (const listing of (listings ?? []) as BusinessListing[]) {
+    if (!sellersByBusiness.has(listing.business_id)) {
+      sellersByBusiness.set(listing.business_id, listing);
     }
   }
 
@@ -72,7 +66,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const prices = sellers.map((seller) => Number(seller.price)).filter(Number.isFinite);
   const lowestPrice = prices.length ? Math.min(...prices) : Number(product.price);
   const highestPrice = prices.length ? Math.max(...prices) : lowestPrice;
-  const productKey = product.name.trim().toLocaleLowerCase();
 
   const {
     data: { user },
@@ -85,7 +78,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       .from("product_likes")
       .select("product_key")
       .eq("user_id", user.id)
-      .eq("product_key", productKey)
+      .eq("product_key", product.product_key)
       .maybeSingle();
 
     initialLiked = Boolean(like);
@@ -110,9 +103,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {product.image_url ? (
                   <img
                     src={getOptimizedImageUrl(product.image_url, {
-                      width: 1100,
-                      height: 1100,
-                      quality: 75,
+                      width: 900,
+                      height: 900,
+                      quality: 70,
                     })}
                     alt={product.name}
                     className="h-full w-full object-cover"
@@ -125,7 +118,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 )}
               </div>
               <ProductLikeButton
-                productKey={productKey}
+                productKey={product.product_key}
                 initialLiked={initialLiked}
                 isAuthenticated={Boolean(user)}
               />
@@ -144,8 +137,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   : `₦${lowestPrice.toLocaleString("en-NG")} – ₦${highestPrice.toLocaleString("en-NG")}`}
               </p>
               <p className="mt-2 text-sm text-gray-500">
-                Available from {sellers.length}{" "}
-                {sellers.length === 1 ? "business" : "businesses"}
+                Available from {sellers.length || product.seller_count}{" "}
+                {(sellers.length || product.seller_count) === 1
+                  ? "business"
+                  : "businesses"}
               </p>
 
               {product.description && (
@@ -170,29 +165,32 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full bg-[#8B1E3F]/10 px-3 py-1.5 text-xs font-bold text-[#8B1E3F]">
-                    {sellers.length} sellers
+                    {sellers.length || product.seller_count} sellers
                   </span>
                 </div>
 
-                {sellersErrorMessage(listingsError, sellers.length)}
-
-                {sellers.length > 0 ? (
+                {listingsError ? (
+                  <div className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                    We couldn't load the seller list. Please refresh and try again.
+                  </div>
+                ) : sellers.length > 0 ? (
                   <div className="mt-5 space-y-3">
                     {sellers.map((seller) => (
                       <Link
-                        key={seller.business.id}
-                        href={`/businesses/${seller.business.slug}/products/${seller.slug}`}
+                        key={seller.business_id}
+                        href={`/businesses/${seller.business_slug}/products/${seller.slug}`}
                         className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-[#8B1E3F]/30 hover:shadow-md sm:gap-4"
                       >
-                        {seller.business.logo_url ? (
+                        {seller.business_logo_url ? (
                           <img
-                            src={getOptimizedImageUrl(seller.business.logo_url, {
+                            src={getOptimizedImageUrl(seller.business_logo_url, {
                               width: 120,
                               height: 120,
-                              quality: 65,
+                              quality: 60,
                             })}
                             alt=""
                             loading="lazy"
+                            decoding="async"
                             className="h-12 w-12 shrink-0 rounded-xl border border-gray-100 object-cover"
                           />
                         ) : (
@@ -203,12 +201,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-bold text-gray-900 group-hover:text-[#8B1E3F]">
-                            {seller.business.name}
+                            {seller.business_name}
                           </span>
                           <span className="mt-1 block truncate text-xs text-gray-500">
-                            {seller.business.category || "Local business"}
-                            {seller.business.address
-                              ? ` · ${seller.business.address}`
+                            {seller.business_category || "Local business"}
+                            {seller.business_address
+                              ? ` · ${seller.business_address}`
                               : ""}
                           </span>
                         </span>
@@ -227,7 +225,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   </div>
                 ) : (
                   <div className="mt-5 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
-                    <Store className="mx-auto h-8 w-8 text-gray-300" />
+                    <MapPin className="mx-auto h-8 w-8 text-gray-300" />
                     <p className="mt-3 text-sm font-semibold text-gray-800">
                       No sellers are available right now
                     </p>
@@ -243,18 +241,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </main>
       <Footer />
     </>
-  );
-}
-
-function sellersErrorMessage(
-  error: { message: string } | null,
-  sellerCount: number
-) {
-  if (!error || sellerCount > 0) return null;
-
-  return (
-    <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-      We couldn't load the seller list. Please refresh and try again.
-    </p>
   );
 }
