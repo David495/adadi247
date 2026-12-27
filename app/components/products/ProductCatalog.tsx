@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowRight, Search, ShoppingBag, Store } from "lucide-react";
 import { getOptimizedImageUrl } from "@/app/lib/image";
 import { createClient } from "@/app/lib/supabase/client";
@@ -59,10 +60,7 @@ export default function ProductCatalog({
     return query.range(offset, offset + PAGE_SIZE);
   }
 
-  async function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextSearch = searchQuery.trim();
-
+  async function loadCatalog(nextSearch: string) {
     setLoading(true);
     setCatalogError(null);
 
@@ -81,6 +79,11 @@ export default function ProductCatalog({
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await loadCatalog(searchQuery.trim());
   }
 
   async function handleLoadMore() {
@@ -173,7 +176,7 @@ export default function ProductCatalog({
               type="button"
               onClick={() => {
                 setSearchQuery("");
-                void handleSearch(new Event("submit") as unknown as FormEvent<HTMLFormElement>);
+                void loadCatalog("");
               }}
               className="mt-5 rounded-lg bg-[#8B1E3F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#64152E]"
             >
