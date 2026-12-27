@@ -12,30 +12,15 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import ProductCatalog from "./components/products/ProductCatalog";
 
-type ProductRow = {
-  id: string;
-  business_id: string;
-  name: string;
-  slug: string;
-  price: number | string;
-  image_url: string | null;
-  created_at: string;
-  business: {
-    id: string;
-    name: string;
-    slug: string;
-    category: string | null;
-  };
-};
-
 type CatalogProduct = {
   id: string;
-  productKey: string;
+  product_key: string;
   name: string;
-  price: number;
-  imageUrl: string | null;
+  price: number | string;
+  image_url: string | null;
   category: string;
-  sellerCount: number;
+  seller_count: number;
+  created_at: string;
 };
 
 const benefits = [
@@ -63,97 +48,29 @@ const benefits = [
 
 export default async function Home() {
   const supabase = await createClient();
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const rows: ProductRow[] = [];
-  let offset = 0;
-  const pageSize = 1000;
-  let productError: string | null = null;
+  const {
+    data: catalogData,
+    error: catalogError,
+  } = await supabase
+    .from("product_catalog")
+    .select(
+      "id, product_key, name, price, image_url, category, seller_count, created_at"
+    )
+    .order("created_at", { ascending: false })
+    .range(0, 24);
 
-  while (offset < 10000) {
-    const { data, error } = await supabase
-      .from("products")
-      .select(
-        "id, business_id, name, slug, price, image_url, created_at, business:businesses!inner(id, name, slug, category)"
-      )
-      .eq("is_available", true)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + pageSize - 1);
-
-    if (error) {
-      console.error("HOMEPAGE PRODUCT CATALOG ERROR:", error);
-      productError = "We couldn't load products right now.";
-      break;
-    }
-
-    const pageRows = (data ?? []) as unknown as ProductRow[];
-    rows.push(...pageRows);
-
-    if (pageRows.length < pageSize) break;
-    offset += pageSize;
+  if (catalogError) {
+    console.error("HOMEPAGE PRODUCT CATALOG ERROR:", catalogError);
   }
 
-  const groupedProducts = new Map<
-    string,
-    {
-      id: string;
-      productKey: string;
-      name: string;
-      price: number;
-      imageUrl: string | null;
-      category: string;
-      sellerIds: Set<string>;
-    }
-  >();
-
-  for (const product of rows) {
-    const name = product.name?.trim();
-    if (!name) continue;
-
-    const productKey = name.toLocaleLowerCase();
-    const groupKey = product.name;
-    const price = Number(product.price);
-    const existing = groupedProducts.get(groupKey);
-
-    if (!existing) {
-      groupedProducts.set(groupKey, {
-        id: product.id,
-        productKey,
-        name,
-        price: Number.isFinite(price) ? price : 0,
-        imageUrl: product.image_url,
-        category: product.business?.category || "Other",
-        sellerIds: new Set([product.business_id]),
-      });
-      continue;
-    }
-
-    if (Number.isFinite(price) && price > 0) {
-      existing.price = existing.price > 0
-        ? Math.min(existing.price, price)
-        : price;
-    }
-
-    existing.sellerIds.add(product.business_id);
-
-    if (!existing.imageUrl && product.image_url) {
-      existing.imageUrl = product.image_url;
-    }
-  }
-
-  const products: CatalogProduct[] = Array.from(
-    groupedProducts.values()
-  ).map((product) => ({
-    id: product.id,
-    productKey: product.productKey,
-    name: product.name,
-    price: product.price,
-    imageUrl: product.imageUrl,
-    category: product.category,
-    sellerCount: product.sellerIds.size,
-  }));
+  const catalogRows = (catalogData ?? []) as CatalogProduct[];
+  const products = catalogRows.slice(0, 24);
+  const hasMore = catalogRows.length > 24;
 
   const likedProductKeys: string[] = [];
 
@@ -203,10 +120,11 @@ export default async function Home() {
       </section>
 
       <ProductCatalog
-        products={products}
+        initialProducts={products}
+        initialHasMore={hasMore}
         likedProductKeys={likedProductKeys}
         isAuthenticated={Boolean(user)}
-        loadError={productError}
+        loadError={catalogError ? "We couldn't load products right now." : null}
       />
 
       <section className="border-y border-gray-200 bg-white">
