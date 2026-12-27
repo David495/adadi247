@@ -113,11 +113,12 @@ export default async function Home() {
     if (!name) continue;
 
     const productKey = name.toLocaleLowerCase();
+    const groupKey = product.name;
     const price = Number(product.price);
-    const existing = groupedProducts.get(productKey);
+    const existing = groupedProducts.get(groupKey);
 
     if (!existing) {
-      groupedProducts.set(productKey, {
+      groupedProducts.set(groupKey, {
         id: product.id,
         productKey,
         name,
