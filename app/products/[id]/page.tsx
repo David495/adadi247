@@ -68,16 +68,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const highestPrice = prices.length ? Math.max(...prices) : lowestPrice;
 
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { claims },
+  } = await supabase.auth.getClaims();
+
+  const userId = claims?.sub ?? null;
 
   let initialLiked = false;
 
-  if (user) {
+  if (userId) {
     const { data: like } = await supabase
       .from("product_likes")
       .select("product_key")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .eq("product_key", product.product_key)
       .maybeSingle();
 
@@ -120,7 +122,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <ProductLikeButton
                 productKey={product.product_key}
                 initialLiked={initialLiked}
-                isAuthenticated={Boolean(user)}
+                isAuthenticated={Boolean(userId)}
+                userId={userId}
               />
             </div>
 
