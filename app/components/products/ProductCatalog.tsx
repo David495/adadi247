@@ -25,6 +25,7 @@ type ProductCatalogProps = {
   initialHasMore: boolean;
   likedProductKeys: string[];
   isAuthenticated: boolean;
+  userId: string | null;
   loadError: string | null;
 };
 
@@ -37,6 +38,7 @@ export default function ProductCatalog({
   initialHasMore,
   likedProductKeys,
   isAuthenticated,
+  userId,
   loadError,
 }: ProductCatalogProps) {
   const [products, setProducts] = useState(initialProducts);
@@ -197,6 +199,7 @@ export default function ProductCatalog({
                   productKey={product.product_key}
                   initialLiked={likedProductKeys.includes(product.product_key)}
                   isAuthenticated={isAuthenticated}
+                  userId={userId}
                 />
 
                 <Link

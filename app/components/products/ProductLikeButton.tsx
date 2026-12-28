@@ -8,12 +8,14 @@ type ProductLikeButtonProps = {
   productKey: string;
   initialLiked: boolean;
   isAuthenticated: boolean;
+  userId: string | null;
 };
 
 export default function ProductLikeButton({
   productKey,
   initialLiked,
   isAuthenticated,
+  userId,
 }: ProductLikeButtonProps) {
   const [liked, setLiked] = useState(initialLiked);
   const [loading, setLoading] = useState(false);
@@ -22,7 +24,7 @@ export default function ProductLikeButton({
   async function toggleLike() {
     if (loading) return;
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !userId) {
       window.location.assign("/login");
       return;
     }
@@ -32,26 +34,17 @@ export default function ProductLikeButton({
 
     try {
       const supabase = createClient();
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError || !user) {
-        window.location.assign("/login");
-        return;
-      }
 
       const result = liked
         ? await supabase
             .from("product_likes")
             .delete()
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .eq("product_key", productKey)
         : await supabase
             .from("product_likes")
             .insert({
-              user_id: user.id,
+              user_id: userId,
               product_key: productKey,
             });
 
