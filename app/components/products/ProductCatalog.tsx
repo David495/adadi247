@@ -7,6 +7,7 @@ import { ArrowRight, Search, ShoppingBag, Store } from "lucide-react";
 import { getOptimizedImageUrl } from "@/app/lib/image";
 import { createClient } from "@/app/lib/supabase/client";
 import ProductLikeButton from "./ProductLikeButton";
+import ProductCardAddToCart from "./ProductCardAddToCart";
 
 type Product = {
   id: string;
@@ -243,6 +244,11 @@ export default function ProductCatalog({
                     </div>
                   </div>
                 </Link>
+
+                <ProductCardAddToCart
+                  productKey={product.product_key}
+                  productName={product.name}
+                />
               </article>
             ))}
           </div>
