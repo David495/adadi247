@@ -39,14 +39,8 @@ export default async function ProductPublicPage({
     .maybeSingle();
 
   if (businessError) {
-    console.error(
-      "Error fetching business:",
-      businessError
-    );
-
-    throw new Error(
-      `Failed to load business: ${businessError.message}`
-    );
+    console.error("Error fetching business:", businessError);
+    throw new Error(`Failed to load business: ${businessError.message}`);
   }
 
   if (!business) {
@@ -64,25 +58,45 @@ export default async function ProductPublicPage({
     .maybeSingle();
 
   if (productError) {
-    console.error(
-      "Error fetching product:",
-      productError
-    );
-
-    throw new Error(
-      `Failed to load product: ${productError.message}`
-    );
+    console.error("Error fetching product:", productError);
+    throw new Error(`Failed to load product: ${productError.message}`);
   }
 
   if (!product) {
     notFound();
   }
 
-  const { data: productReviews } = await supabase.from("product_reviews").select("rating, user_id").eq("product_id", product.id);
-  const { data: { user: currentUser } } = await supabase.auth.getUser();
-  const ratingValues = (productReviews ?? []).map((review) => Number(review.rating));
-  const averageRating = ratingValues.length ? ratingValues.reduce((sum, rating) => sum + rating, 0) / ratingValues.length : 0;
-  const currentUserRating = currentUser ? (productReviews ?? []).find((review) => review.user_id === currentUser.id)?.rating ?? null : null;
+  const [{ data: productReviews }, { data: { user: currentUser } }] = await Promise.all([
+    supabase
+      .from("product_reviews")
+      .select("rating, user_id, review_text, created_at")
+      .eq("product_id", product.id)
+      .order("created_at", { ascending: false }),
+    supabase.auth.getUser(),
+  ]);
+
+  const reviewRows = productReviews ?? [];
+  const reviewUserIds = [...new Set(reviewRows.map((review) => review.user_id))];
+  const { data: reviewProfiles } = reviewUserIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", reviewUserIds)
+    : { data: [] };
+
+  const profileNames = new Map((reviewProfiles ?? []).map((profile) => [profile.id, profile.full_name || "Customer"]));
+  const ratingValues = reviewRows.map((review) => Number(review.rating));
+  const averageRating = ratingValues.length
+    ? ratingValues.reduce((sum, rating) => sum + rating, 0) / ratingValues.length
+    : 0;
+  const currentUserReview = currentUser
+    ? reviewRows.find((review) => review.user_id === currentUser.id)
+    : null;
+
+  const initialReviews = reviewRows.map((review) => ({
+    user_id: review.user_id,
+    rating: Number(review.rating),
+    review_text: review.review_text,
+    created_at: review.created_at,
+    author: profileNames.get(review.user_id) || "Customer",
+  }));
 
   const businessInitial =
     business.name?.charAt(0)?.toUpperCase() || "A";
@@ -117,10 +131,7 @@ export default async function ProductPublicPage({
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-gray-400">
                     <ShoppingBag className="h-16 w-16" />
-
-                    <span className="text-sm">
-                      No image available
-                    </span>
+                    <span className="text-sm">No image available</span>
                   </div>
                 )}
               </div>
@@ -141,10 +152,7 @@ export default async function ProductPublicPage({
 
               <div className="mt-6">
                 <span className="text-3xl font-bold text-[#6b1224] sm:text-4xl">
-                  ₦
-                  {Number(
-                    product.price
-                  ).toLocaleString()}
+                  ₦{Number(product.price).toLocaleString()}
                 </span>
               </div>
 
@@ -165,24 +173,24 @@ export default async function ProductPublicPage({
               <div className="my-7 h-px bg-gray-200" />
 
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">
-                  About this product
-                </h2>
-
+                <h2 className="text-lg font-semibold text-gray-900">About this product</h2>
                 {product.description ? (
-                  <p className="mt-3 text-base leading-7 text-gray-600">
-                    {product.description}
-                  </p>
+                  <p className="mt-3 text-base leading-7 text-gray-600">{product.description}</p>
                 ) : (
-                  <p className="mt-3 text-base text-gray-500">
-                    No description has been provided for this
-                    product.
-                  </p>
+                  <p className="mt-3 text-base text-gray-500">No description has been provided for this product.</p>
                 )}
               </div>
 
               <div className="mt-7">
-                <ProductRating productId={product.id} businessId={business.id} initialAverage={averageRating} initialCount={ratingValues.length} initialUserRating={currentUserRating ? Number(currentUserRating) : null} />
+                <ProductRating
+                  productId={product.id}
+                  businessId={business.id}
+                  initialAverage={averageRating}
+                  initialCount={ratingValues.length}
+                  initialUserRating={currentUserReview ? Number(currentUserReview.rating) : null}
+                  initialUserReview={currentUserReview?.review_text ?? ""}
+                  initialReviews={initialReviews}
+                />
               </div>
 
               <div className="mt-8">
@@ -214,35 +222,24 @@ export default async function ProductPublicPage({
               </div>
 
               <div className="mt-8 rounded-2xl border border-[#6b1224]/10 bg-white p-5 shadow-sm">
-                <h3 className="font-semibold text-gray-900">
-                  About the business
-                </h3>
-
+                <h3 className="font-semibold text-gray-900">About the business</h3>
                 <Link
                   href={`/businesses/${business.slug}`}
                   className="mt-4 block font-semibold text-[#6b1224] hover:underline"
                 >
                   {business.name}
                 </Link>
-
                 <div className="mt-3 space-y-2">
                   {business.location && (
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <MapPin className="h-4 w-4 text-[#6b1224]" />
-
-                      <span>
-                        {business.location}
-                      </span>
+                      <span>{business.location}</span>
                     </div>
                   )}
-
                   {business.phone && (
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <Phone className="h-4 w-4 text-[#6b1224]" />
-
-                      <span>
-                        {business.phone}
-                      </span>
+                      <span>{business.phone}</span>
                     </div>
                   )}
                 </div>
