@@ -50,8 +50,10 @@ export default async function Home() {
   const supabase = await createClient();
 
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { claims },
+  } = await supabase.auth.getClaims();
+
+  const userId = claims?.sub ?? null;
 
   const {
     data: catalogData,
@@ -74,11 +76,15 @@ export default async function Home() {
 
   const likedProductKeys: string[] = [];
 
-  if (user) {
+  if (userId && products.length > 0) {
     const { data: likes, error: likesError } = await supabase
       .from("product_likes")
       .select("product_key")
-      .eq("user_id", user.id);
+      .eq("user_id", userId)
+      .in(
+        "product_key",
+        products.map((product) => product.product_key)
+      );
 
     if (likesError) {
       console.error("HOMEPAGE PRODUCT LIKES ERROR:", likesError);
@@ -123,7 +129,8 @@ export default async function Home() {
         initialProducts={products}
         initialHasMore={hasMore}
         likedProductKeys={likedProductKeys}
-        isAuthenticated={Boolean(user)}
+        isAuthenticated={Boolean(userId)}
+        userId={userId}
         loadError={catalogError ? "We couldn't load products right now." : null}
       />
 
