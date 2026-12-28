@@ -39,8 +39,8 @@ export async function proxy(request: NextRequest) {
   );
 
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { claims },
+  } = await supabase.auth.getClaims();
 
   const pathname = request.nextUrl.pathname;
 
@@ -102,7 +102,7 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (isProtectedRoute && !user) {
+  if (isProtectedRoute && !claims) {
     const loginUrl = request.nextUrl.clone();
 
     if (isProtectedCustomerRoute) {
