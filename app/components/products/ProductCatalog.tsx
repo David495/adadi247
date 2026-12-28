@@ -3,7 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Search, ShoppingBag, Store } from "lucide-react";
+import {
+  ArrowRight,
+  Search,
+  ShoppingBag,
+  Store,
+  Utensils,
+  CarFront,
+  Shirt,
+  Smartphone,
+  Sparkles,
+  House,
+  HeartPulse,
+  BriefcaseBusiness,
+} from "lucide-react";
 import { getOptimizedImageUrl } from "@/app/lib/image";
 import { createClient } from "@/app/lib/supabase/client";
 import ProductLikeButton from "./ProductLikeButton";
@@ -32,6 +45,18 @@ const PRODUCT_FIELDS =
   "id, product_key, name, price, image_url, category, seller_count, created_at";
 const PAGE_SIZE = 24;
 
+const CATEGORIES = [
+  { name: "All", icon: ShoppingBag, value: "" },
+  { name: "Food", icon: Utensils, value: "Food" },
+  { name: "Transport", icon: CarFront, value: "Transport" },
+  { name: "Fashion", icon: Shirt, value: "Fashion" },
+  { name: "Electronics", icon: Smartphone, value: "Electronics" },
+  { name: "Beauty", icon: Sparkles, value: "Beauty" },
+  { name: "Home & Living", icon: House, value: "Home" },
+  { name: "Health", icon: HeartPulse, value: "Health" },
+  { name: "Services", icon: BriefcaseBusiness, value: "Services" },
+];
+
 export default function ProductCatalog({
   initialProducts,
   initialHasMore,
@@ -43,11 +68,12 @@ export default function ProductCatalog({
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
-  async function fetchProducts(search: string, offset: number) {
+  async function fetchProducts(search: string, category: string, offset: number) {
     const supabase = createClient();
     let query = supabase
       .from("product_catalog")
@@ -58,15 +84,19 @@ export default function ProductCatalog({
       query = query.ilike("name", `%${search}%`);
     }
 
+    if (category) {
+      query = query.ilike("category", `%${category}%`);
+    }
+
     return query.range(offset, offset + PAGE_SIZE);
   }
 
-  async function loadCatalog(nextSearch: string) {
+  async function loadCatalog(nextSearch: string, nextCategory = activeCategory) {
     setLoading(true);
     setCatalogError(null);
 
     try {
-      const { data, error } = await fetchProducts(nextSearch, 0);
+      const { data, error } = await fetchProducts(nextSearch, nextCategory, 0);
 
       if (error) throw error;
 
@@ -74,9 +104,10 @@ export default function ProductCatalog({
       setProducts(rows.slice(0, PAGE_SIZE));
       setHasMore(rows.length > PAGE_SIZE);
       setActiveSearch(nextSearch);
+      setActiveCategory(nextCategory);
     } catch (error) {
       console.error("PRODUCT SEARCH ERROR:", error);
-      setCatalogError("Search couldn't be completed. Please try again.");
+      setCatalogError("Couldn't load products. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -84,7 +115,7 @@ export default function ProductCatalog({
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await loadCatalog(searchQuery.trim());
+    await loadCatalog(searchQuery.trim(), activeCategory);
   }
 
   async function handleLoadMore() {
@@ -94,15 +125,16 @@ export default function ProductCatalog({
     setCatalogError(null);
 
     try {
-      const { data, error } = await fetchProducts(activeSearch, products.length);
+      const { data, error } = await fetchProducts(
+        activeSearch,
+        activeCategory,
+        products.length
+      );
 
       if (error) throw error;
 
       const rows = (data ?? []) as Product[];
-      setProducts((current) => [
-        ...current,
-        ...rows.slice(0, PAGE_SIZE),
-      ]);
+      setProducts((current) => [...current, ...rows.slice(0, PAGE_SIZE)]);
       setHasMore(rows.length > PAGE_SIZE);
     } catch (error) {
       console.error("LOAD MORE PRODUCTS ERROR:", error);
@@ -114,7 +146,7 @@ export default function ProductCatalog({
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-gray-950 sm:text-2xl">
             Products to explore
@@ -123,6 +155,7 @@ export default function ProductCatalog({
             {activeSearch
               ? `Search results for “${activeSearch}”`
               : "Discover what's available on ADADI"}
+            {activeCategory ? ` · ${activeCategory}` : ""}
           </p>
         </div>
 
@@ -149,6 +182,36 @@ export default function ProductCatalog({
         </form>
       </div>
 
+      <div className="mb-7">
+        <div
+          aria-label="Browse product categories"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
+          {CATEGORIES.map((category) => {
+            const Icon = category.icon;
+            const selected = activeCategory === category.value;
+
+            return (
+              <button
+                key={category.name}
+                type="button"
+                aria-pressed={selected}
+                disabled={loading}
+                onClick={() => void loadCatalog(activeSearch, category.value)}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-60 ${
+                  selected
+                    ? "border-[#8B1E3F] bg-[#8B1E3F] text-white shadow-sm"
+                    : "border-gray-200 bg-white text-gray-600 hover:border-[#8B1E3F]/40 hover:bg-[#8B1E3F]/5 hover:text-[#8B1E3F]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {category.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {catalogError && (
         <p className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
           {catalogError}
@@ -163,6 +226,21 @@ export default function ProductCatalog({
           </h3>
           <p className="mt-2 text-sm text-gray-500">{loadError}</p>
         </div>
+      ) : loading ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              key={index}
+              className="overflow-hidden rounded-2xl border border-gray-200 bg-white"
+            >
+              <div className="aspect-square animate-pulse bg-gray-100" />
+              <div className="space-y-3 p-3 sm:p-4">
+                <div className="h-4 w-4/5 animate-pulse rounded bg-gray-100" />
+                <div className="h-4 w-2/5 animate-pulse rounded bg-gray-100" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : products.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
           <ShoppingBag className="mx-auto h-10 w-10 text-gray-300" />
@@ -170,18 +248,18 @@ export default function ProductCatalog({
             No products found
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            Try another product name.
+            Try another product name or category.
           </p>
-          {activeSearch && (
+          {(activeSearch || activeCategory) && (
             <button
               type="button"
               onClick={() => {
                 setSearchQuery("");
-                void loadCatalog("");
+                void loadCatalog("", "");
               }}
               className="mt-5 rounded-lg bg-[#8B1E3F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#64152E]"
             >
-              Clear search
+              Clear filters
             </button>
           )}
         </div>
