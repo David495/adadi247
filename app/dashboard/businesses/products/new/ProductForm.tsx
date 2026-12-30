@@ -121,10 +121,10 @@ export default function ProductForm({
 
     try {
       const compressedFile = await compressImageFile(file, {
-        maxWidth: 1000,
-        maxHeight: 1000,
-        maxBytes: 250 * 1024,
-        quality: 0.68,
+        maxWidth: 900,
+        maxHeight: 900,
+        maxBytes: 150 * 1024,
+        quality: 0.62,
       });
 
       const transfer = new DataTransfer();
