@@ -44,6 +44,19 @@ export default async function Home() {
 
   const likedProductKeys: string[] = [];
 
+  if (user) {
+    const { data: likes, error: likesError } = await supabase
+      .from("product_likes")
+      .select("product_key")
+      .eq("user_id", user.id);
+
+    if (likesError) {
+      console.error("HOMEPAGE PRODUCT LIKES ERROR:", likesError);
+    } else {
+      likedProductKeys.push(...(likes ?? []).map((like) => like.product_key));
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#FAF8F6] text-gray-900">
       <Navbar />
