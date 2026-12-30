@@ -394,7 +394,7 @@ export default function ProductForm({
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Images are automatically compressed to about 250KB
+              Images are automatically compressed to about 150KB
             </p>
           </label>
         ) : (
