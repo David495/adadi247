@@ -220,10 +220,18 @@ export default function ProductCatalog({
     setCatalogError(null);
 
     try {
+      const offset = products.length;
+      const pageKey = catalogKey(activeSearch, activeCategory, offset);
+      const cachedPage = await readCatalogCache(pageKey);
+      if (cachedPage) {
+        setProducts((current) => [...current, ...cachedPage.products]);
+        setHasMore(cachedPage.hasMore);
+        return;
+      }
       const { data, error } = await fetchProducts(
         activeSearch,
         activeCategory,
-        products.length
+        offset
       );
 
       if (error) throw error;
