@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
   ArrowRight,
@@ -40,6 +40,56 @@ type ProductCatalogProps = {
   isAuthenticated: boolean;
   loadError: string | null;
 };
+
+
+type CatalogCacheValue = { products: Product[]; hasMore: boolean; savedAt: number };
+
+function catalogKey(search: string, category: string, offset: number) {
+  return `catalog-v1:${search.toLowerCase()}:${category.toLowerCase()}:${offset}`;
+}
+
+function openCatalogDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("adadi-browser-cache", 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("catalog")) {
+        request.result.createObjectStore("catalog");
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function readCatalogCache(key: string): Promise<CatalogCacheValue | null> {
+  try {
+    const db = await openCatalogDb();
+    const value = await new Promise<CatalogCacheValue | undefined>((resolve, reject) => {
+      const request = db.transaction("catalog", "readonly").objectStore("catalog").get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return value && Date.now() - value.savedAt < 15 * 60 * 1000 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeCatalogCache(key: string, products: Product[], hasMore: boolean) {
+  try {
+    const db = await openCatalogDb();
+    await new Promise<void>((resolve, reject) => {
+      const request = db.transaction("catalog", "readwrite").objectStore("catalog")
+        .put({ products, hasMore, savedAt: Date.now() }, key);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+  } catch {
+    // The catalogue remains functional when IndexedDB is unavailable.
+  }
+}
 
 const PRODUCT_FIELDS =
   "id, product_key, name, price, image_url, category, seller_count, created_at";
@@ -91,9 +141,53 @@ export default function ProductCatalog({
     return query.range(offset, offset + PAGE_SIZE);
   }
 
+
+  useEffect(() => {
+    if (initialProducts.length > 0) return;
+    let cancelled = false;
+    async function loadInitialCatalog() {
+      const key = catalogKey("", "", 0);
+      const cached = await readCatalogCache(key);
+      if (cancelled) return;
+      if (cached) {
+        setProducts(cached.products);
+        setHasMore(cached.hasMore);
+        return;
+      }
+      setLoading(true);
+      try {
+        const { data, error } = await fetchProducts("", "", 0);
+        if (error) throw error;
+        const rows = (data ?? []) as Product[];
+        const page = rows.slice(0, PAGE_SIZE);
+        const more = rows.length > PAGE_SIZE;
+        if (cancelled) return;
+        setProducts(page);
+        setHasMore(more);
+        await writeCatalogCache(key, page, more);
+      } catch (error) {
+        console.error("INITIAL PRODUCT CATALOG ERROR:", error);
+        if (!cancelled) setCatalogError("Could not load products. Please try again.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void loadInitialCatalog();
+    return () => { cancelled = true; };
+  }, []);
+
   async function loadCatalog(nextSearch: string, nextCategory = activeCategory) {
-    setLoading(true);
     setCatalogError(null);
+    const key = catalogKey(nextSearch, nextCategory, 0);
+    const cached = await readCatalogCache(key);
+    if (cached) {
+      setProducts(cached.products);
+      setHasMore(cached.hasMore);
+      setActiveSearch(nextSearch);
+      setActiveCategory(nextCategory);
+      return;
+    }
+    setLoading(true);
 
     try {
       const { data, error } = await fetchProducts(nextSearch, nextCategory, 0);
@@ -103,6 +197,7 @@ export default function ProductCatalog({
       const rows = (data ?? []) as Product[];
       setProducts(rows.slice(0, PAGE_SIZE));
       setHasMore(rows.length > PAGE_SIZE);
+      await writeCatalogCache(key, rows.slice(0, PAGE_SIZE), rows.length > PAGE_SIZE);
       setActiveSearch(nextSearch);
       setActiveCategory(nextCategory);
     } catch (error) {
@@ -125,17 +220,28 @@ export default function ProductCatalog({
     setCatalogError(null);
 
     try {
+      const offset = products.length;
+      const pageKey = catalogKey(activeSearch, activeCategory, offset);
+      const cachedPage = await readCatalogCache(pageKey);
+      if (cachedPage) {
+        setProducts((current) => [...current, ...cachedPage.products]);
+        setHasMore(cachedPage.hasMore);
+        return;
+      }
       const { data, error } = await fetchProducts(
         activeSearch,
         activeCategory,
-        products.length
+        offset
       );
 
       if (error) throw error;
 
       const rows = (data ?? []) as Product[];
-      setProducts((current) => [...current, ...rows.slice(0, PAGE_SIZE)]);
-      setHasMore(rows.length > PAGE_SIZE);
+      const page = rows.slice(0, PAGE_SIZE);
+      const more = rows.length > PAGE_SIZE;
+      await writeCatalogCache(catalogKey(activeSearch, activeCategory, products.length), page, more);
+      setProducts((current) => [...current, ...page]);
+      setHasMore(more);
     } catch (error) {
       console.error("LOAD MORE PRODUCTS ERROR:", error);
       setCatalogError("Couldn't load more products. Please try again.");
