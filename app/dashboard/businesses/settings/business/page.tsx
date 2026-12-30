@@ -287,10 +287,10 @@ export default function BusinessProfilePage() {
     let optimizedFile: File;
     try {
       optimizedFile = await compressImageFile(file, {
-        maxWidth: type === "logo" ? 360 : 1400,
-        maxHeight: type === "logo" ? 360 : 700,
-        maxBytes: type === "logo" ? 180 * 1024 : 350 * 1024,
-        quality: 0.76,
+        maxWidth: type === "logo" ? 320 : 1200,
+        maxHeight: type === "logo" ? 320 : 600,
+        maxBytes: type === "logo" ? 100 * 1024 : 150 * 1024,
+        quality: 0.62,
       });
     } catch (compressionError) {
       console.error("BUSINESS IMAGE COMPRESSION ERROR:", compressionError);
