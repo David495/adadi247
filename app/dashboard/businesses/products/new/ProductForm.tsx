@@ -121,10 +121,10 @@ export default function ProductForm({
 
     try {
       const compressedFile = await compressImageFile(file, {
-        maxWidth: 1200,
-        maxHeight: 1200,
-        maxBytes: 350 * 1024,
-        quality: 0.76,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        maxBytes: 250 * 1024,
+        quality: 0.68,
       });
 
       const transfer = new DataTransfer();
@@ -394,7 +394,7 @@ export default function ProductForm({
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Maximum file size: 5MB
+              Images are automatically compressed to about 250KB
             </p>
           </label>
         ) : (
