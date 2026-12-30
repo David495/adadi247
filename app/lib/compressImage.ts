@@ -31,9 +31,9 @@ export async function compressImageFile(
 
   const qualities = [
     options.quality ?? 0.76,
-    0.66,
-    0.56,
-    0.46,
+    0.58,
+    0.48,
+    0.38,
   ];
 
   let blob: Blob | null = null;
