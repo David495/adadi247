@@ -12,17 +12,6 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import ProductCatalog from "./components/products/ProductCatalog";
 
-type CatalogProduct = {
-  id: string;
-  product_key: string;
-  name: string;
-  price: number | string;
-  image_url: string | null;
-  category: string;
-  seller_count: number;
-  created_at: string;
-};
-
 const benefits = [
   {
     icon: ShieldCheck,
@@ -53,41 +42,7 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: catalogData,
-    error: catalogError,
-  } = await supabase
-    .from("product_catalog")
-    .select(
-      "id, product_key, name, price, image_url, category, seller_count, created_at"
-    )
-    .order("created_at", { ascending: false })
-    .range(0, 24);
-
-  if (catalogError) {
-    console.error("HOMEPAGE PRODUCT CATALOG ERROR:", catalogError);
-  }
-
-  const catalogRows = (catalogData ?? []) as CatalogProduct[];
-  const products = catalogRows.slice(0, 24);
-  const hasMore = catalogRows.length > 24;
-
   const likedProductKeys: string[] = [];
-
-  if (user) {
-    const { data: likes, error: likesError } = await supabase
-      .from("product_likes")
-      .select("product_key")
-      .eq("user_id", user.id);
-
-    if (likesError) {
-      console.error("HOMEPAGE PRODUCT LIKES ERROR:", likesError);
-    } else {
-      likedProductKeys.push(
-        ...(likes ?? []).map((like) => like.product_key)
-      );
-    }
-  }
 
   return (
     <main className="min-h-screen bg-[#FAF8F6] text-gray-900">
@@ -120,11 +75,11 @@ export default async function Home() {
       </section>
 
       <ProductCatalog
-        initialProducts={products}
-        initialHasMore={hasMore}
+        initialProducts={[]}
+        initialHasMore={false}
         likedProductKeys={likedProductKeys}
         isAuthenticated={Boolean(user)}
-        loadError={catalogError ? "We couldn't load products right now." : null}
+        loadError={null}
       />
 
       <section className="border-y border-gray-200 bg-white">
