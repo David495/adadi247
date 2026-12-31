@@ -1,10 +1,49 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function isMaintenancePeriod() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const date = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const today = `${date.year}-${date.month}-${date.day}`;
+
+  return today >= "2027-01-01" && today <= "2027-01-04";
+}
+
 export async function proxy(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  const pathname = request.nextUrl.pathname;
+
+  if (isMaintenancePeriod()) {
+    if (pathname === "/maintenance") {
+      return NextResponse.next();
+    }
+
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        {
+          error: "ADADI is temporarily unavailable for scheduled maintenance.",
+          maintenance: true,
+          resumes: "2027-01-05",
+        },
+        {
+          status: 503,
+          headers: { "Retry-After": "86400" },
+        }
+      );
+    }
+
+    const maintenanceUrl = request.nextUrl.clone();
+    maintenanceUrl.pathname = "/maintenance";
+    maintenanceUrl.search = "";
+    return NextResponse.rewrite(maintenanceUrl, { status: 503 });
+  }
+
+  let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,25 +53,16 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
 
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          supabaseResponse = NextResponse.next({ request });
 
-          cookiesToSet.forEach(
-            ({ name, value, options }) => {
-              supabaseResponse.cookies.set(
-                name,
-                value,
-                options
-              );
-            }
-          );
+          cookiesToSet.forEach(({ name, value, options }) => {
+            supabaseResponse.cookies.set(name, value, options);
+          });
         },
       },
     }
@@ -41,8 +71,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
 
   const isPublicRoute =
     pathname === "/" ||
@@ -75,16 +103,14 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/logout/");
 
   const isCustomerRoute =
-    pathname === "/customer" ||
-    pathname.startsWith("/customer/");
+    pathname === "/customer" || pathname.startsWith("/customer/");
 
   const isBusinessRoute =
     pathname === "/dashboard/businesses" ||
     pathname.startsWith("/dashboard/businesses/");
 
   const isAdminRoute =
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/");
+    pathname === "/admin" || pathname.startsWith("/admin/");
 
   const isProtectedCustomerRoute =
     isCustomerRoute &&
@@ -94,9 +120,7 @@ export async function proxy(request: NextRequest) {
     !pathname.startsWith("/customer/forgot-password/");
 
   const isProtectedRoute =
-    isProtectedCustomerRoute ||
-    isBusinessRoute ||
-    isAdminRoute;
+    isProtectedCustomerRoute || isBusinessRoute || isAdminRoute;
 
   if (isPublicRoute) {
     return supabaseResponse;
@@ -114,7 +138,6 @@ export async function proxy(request: NextRequest) {
     }
 
     loginUrl.searchParams.set("redirect", pathname);
-
     return NextResponse.redirect(loginUrl);
   }
 
@@ -122,7 +145,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
